@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Maintenance Tracker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background-color: #f4f6f9;
+      color: #1f2937;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.8rem;
+      color: #111827;
+    }
+
+    header p {
+      margin: 0;
+      color: #6b7280;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.15rem;
+      margin-bottom: 14px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 2fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #374151;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"]:focus,
+    select:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      background-color: #2563eb;
+      color: #ffffff;
+      transition: background-color 0.15s ease;
+    }
+
+    button:hover {
+      background-color: #1d4ed8;
+    }
+
+    .message {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .message.success {
+      display: block;
+      background-color: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .message.error {
+      display: block;
+      background-color: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background-color: #e5e7eb;
+      color: #374151;
+      padding: 7px 14px;
+      font-size: 0.88rem;
+    }
+
+    .filter-btn:hover {
+      background-color: #d1d5db;
+    }
+
+    .filter-btn.active {
+      background-color: #111827;
+      color: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 0.94rem;
+    }
+
+    th {
+      background-color: #f9fafb;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .badge.open {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge.in_progress {
+      background-color: #dbeafe;
+      color: #1e40af;
+    }
+
+    .badge.resolved {
+      background-color: #d1fae5;
+      color: #065f46;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px;
+      color: #6b7280;
+    }
+
+    @media (max-width: 720px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Campus Maintenance Tracker</h1>
+      <p>Report facility issues and track repair status in real time.</p>
+    </header>
+
+    <section class="card">
+      <h2>Submit New Maintenance Request</h2>
+      <form id="requestForm" class="form-grid">
+        <div>
+          <label for="location">Location</label>
+          <input
+            type="text"
+            id="location"
+            maxlength="100"
+            placeholder="e.g., Block B, Room 204"
+            required
+          />
+        </div>
+        <div>
+          <label for="description">Issue Description</label>
+          <input
+            type="text"
+            id="description"
+            maxlength="255"
+            placeholder="e.g., Ceiling fan is not working"
+            required
+          />
+        </div>
+        <button type="submit">Submit Request</button>
+      </form>
+      <div id="feedback" class="message"></div>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <h2 style="margin: 0;">Maintenance Requests</h2>
+        <div class="filters">
+          <button type="button" class="filter-btn active" data-status="">All</button>
+          <button type="button" class="filter-btn" data-status="open">Open</button>
+          <button type="button" class="filter-btn" data-status="in_progress">In Progress</button>
+          <button type="button" class="filter-btn" data-status="resolved">Resolved</button>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 70px;">ID</th>
+            <th style="width: 220px;">Location</th>
+            <th>Description</th>
+            <th style="width: 130px;">Status</th>
+            <th style="width: 160px;">Update Status</th>
+          </tr>
+        </thead>
+        <tbody id="requestsBody">
+          <tr>
+            <td colspan="5" class="empty-state">Loading requests...</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    let currentFilter = "";
+
+    const feedbackEl = document.getElementById("feedback");
+    const requestsBody = document.getElementById("requestsBody");
+    const requestForm = document.getElementById("requestForm");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+
+    function showMessage(text, type) {
+      feedbackEl.textContent = text;
+      feedbackEl.className = `message ${type}`;
+      setTimeout(() => {
+        feedbackEl.className = "message";
+      }, 4000);
+    }
+
+    function formatStatusLabel(status) {
+      return status.replace("_", " ");
+    }
+
+    async function loadRequests() {
+      const url = currentFilter
+        ? `/requests?status=${encodeURIComponent(currentFilter)}`
+        : "/requests";
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (!res.ok) {
+          showMessage(data.error || "Failed to load requests.", "error");
+          return;
+        }
+
+        if (data.length === 0) {
+          requestsBody.innerHTML = `
+            <tr>
+              <td colspan="5" class="empty-state">No maintenance requests found.</td>
+            </tr>
+          `;
+          return;
+        }
+
+        requestsBody.innerHTML = data
+          .map(
+            (item) => `
+            <tr>
+              <td>#${item.request_id}</td>
+              <td>${escapeHtml(item.location)}</td>
+              <td>${escapeHtml(item.description)}</td>
+              <td>
+                <span class="badge ${item.status}">
+                  ${formatStatusLabel(item.status)}
+                </span>
+              </td>
+              <td>
+                <select onchange="updateStatus(${item.request_id}, this.value)">
+                  <option value="open" ${item.status === "open" ? "selected" : ""}>Open</option>
+                  <option value="in_progress" ${item.status === "in_progress" ? "selected" : ""}>In Progress</option>
+                  <option value="resolved" ${item.status === "resolved" ? "selected" : ""}>Resolved</option>
+                </select>
+              </td>
+            </tr>
+          `
+          )
+          .join("");
+      } catch (err) {
+        showMessage("Network error while loading requests.", "error");
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement("div");
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    requestForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const location = document.getElementById("location").value;
+      const description = document.getElementById("description").value;
+
+      try {
+        const res = await fetch("/requests", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ location, description }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showMessage(data.error || "Could not create request.", "error");
+          return;
+        }
+
+        requestForm.reset();
+        showMessage(`Request #${data.request_id} created successfully!`, "success");
+        loadRequests();
+      } catch (err) {
+        showMessage("Network error while submitting request.", "error");
+      }
+    });
+
+    async function updateStatus(requestId, newStatus) {
+      try {
+        const res = await fetch(`/requests/${requestId}/status`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: newStatus }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          showMessage(data.error || "Failed to update status.", "error");
+          loadRequests();
+          return;
+        }
+
+        showMessage(`Request #${requestId} updated to "${formatStatusLabel(newStatus)}".`, "success");
+        loadRequests();
+      } catch (err) {
+        showMessage("Network error while updating status.", "error");
+      }
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.status;
+        loadRequests();
+      });
+    });
+
+    loadRequests();
+  </script>
+</body>
+</html>
