@@ -24,18 +24,21 @@ Run `schema.sql` in MySQL to create the `campus_maintenance` database and `maint
 ## Local Setup & Run
 1. Clone the repository and enter the project directory:
    ```bash
-   git clone [https://github.com/anitha2811/campus-maintenance-tracker.git](https://github.com/anitha2811/campus-maintenance-tracker.git)
+   git clone https://github.com/anitha2811/campus-maintenance-tracker.git
    cd campus-maintenance-tracker
    ```
+
 2. Create and activate a virtual environment:
-   ```bash
+   ```powershell
    python -m venv venv
    .\venv\Scripts\Activate.ps1
    ```
+
 3. Install required packages:
    ```bash
    python -m pip install Flask mysql-connector-python
    ```
+
 4. Set environment variables and run the Flask server:
    ```powershell
    $env:DB_USER="root"
@@ -43,9 +46,13 @@ Run `schema.sql` in MySQL to create the `campus_maintenance` database and `maint
    $env:DB_NAME="campus_maintenance"
    python -m flask --app app run
    ```
-5. Open `http://127.0.0.1:5000` in your browser for the UI or test the endpoints in Postman.
+
+5. Open `[http://127.0.0.1:5000](http://127.0.0.1:5000)` in your browser for the UI or test the endpoints in Postman.
 
 ## API Endpoints
 - `POST /requests` — Create a new maintenance request (`201` Created; `400` Bad Request on missing or blank fields). Defaults `status` to `open`.
 - `GET /requests` — Return all maintenance requests (`200` OK). Supports optional query parameter `?status=open|in_progress|resolved` (`400` on invalid filter).
 - `PATCH /requests/<request_id>/status` — Update request status (`open`, `in_progress`, `resolved`) (`200` OK; `400` on invalid status; `404` if `request_id` does not exist).
+
+## Author
+Anitha Kotari
